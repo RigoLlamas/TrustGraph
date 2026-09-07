@@ -1,0 +1,219 @@
+{
+  "applicants": [
+    {
+      "id": "app-01",
+      "applicantId": "#REQ-901",
+      "name": "Carlos Mendoza",
+      "role": "Comisionista Inmobiliario",
+      "amount": 15000,
+      "currency": "MXN",
+      "status": "En Cola",
+      "riskCategory": "Bajo",
+      "isDemo": false,
+      "notes": "Ingresos declarados consistentes con historial bancario tradicional."
+    },
+    {
+      "id": "app-02",
+      "applicantId": "#REQ-902",
+      "name": "Usuario Demo (Gig Worker)",
+      "role": "Repartidor / Múltiples Ingresos de Plataformas",
+      "amount": 85000,
+      "currency": "MXN",
+      "status": "Prioridad Alta",
+      "riskCategory": "Crítico",
+      "isDemo": true,
+      "notes": "Excelente Gig Score en Open Finance. Red transaccional pendiente de verificación topológica."
+    },
+    {
+      "id": "app-03",
+      "applicantId": "#REQ-903",
+      "name": "Sofía Alarcón",
+      "role": "Desarrolladora de Software Freelance",
+      "amount": 42000,
+      "currency": "MXN",
+      "status": "En Revisión",
+      "riskCategory": "Medio",
+      "isDemo": false,
+      "notes": "Ingresos remotos internacionales en USD vía transferencias bancarias directas."
+    },
+    {
+      "id": "app-04",
+      "applicantId": "#REQ-904",
+      "name": "Fernando Ruiz",
+      "role": "Comerciante MercadoLibre / Amazon",
+      "amount": 110000,
+      "currency": "MXN",
+      "status": "En Cola",
+      "riskCategory": "Bajo",
+      "isDemo": false,
+      "notes": "Empresa registrada con ventas auditadas y declaraciones fiscales validadas."
+    }
+  ],
+  "demoUserOpenFinance": {
+    "gigScore": 780,
+    "scoreStatus": "Capacidad Aprobada (Grado A+)",
+    "averageIncome": 35420,
+    "averageExpenses": 14200,
+    "volatilityRate": 11.8,
+    "incomeSourcesCount": 6,
+    "paymentStabilityRate": 98.7,
+    "debtToIncomeRatio": 22.4,
+    "declaredPlatforms": ["Uber Eats", "Rappi Pro", "Didi Food", "Mercado Envíos"]
+  },
+  "demoUserNetwork": {
+    "nodes": [
+      {
+        "id": 1,
+        "label": "Target (Demo)",
+        "tokenHash": "0x7f2a9c41b80d3e5f2a11b98c7634f19a008c1",
+        "role": "target",
+        "institution": "Neobanco Receptor",
+        "flowAmount": 98000,
+        "isSuspicious": true
+      },
+      {
+        "id": 2,
+        "label": "Puente Mula Alpha",
+        "tokenHash": "0x3d91ae72cc4b8109f356aa11234909118e4b",
+        "role": "bridge",
+        "institution": "SPEI Fintech Express",
+        "flowAmount": 27500,
+        "isSuspicious": true
+      },
+      {
+        "id": 3,
+        "label": "Puente Mula Beta",
+        "tokenHash": "0x8b12ef9012a4456c7890bb43219087612a90",
+        "role": "bridge",
+        "institution": "Banca Digital M",
+        "flowAmount": 40000,
+        "isSuspicious": true
+      },
+      {
+        "id": 4,
+        "label": "Puente Mula Gamma",
+        "tokenHash": "0x5f67a21190bcda43ef78901234567890032c",
+        "role": "bridge",
+        "institution": "Billetera Virtual Q",
+        "flowAmount": 30500,
+        "isSuspicious": true
+      },
+      {
+        "id": 5,
+        "label": "Origen No-KYC 01",
+        "tokenHash": "0x11aa9901bc4321ff88990012345678901001",
+        "role": "unverified_source",
+        "institution": "Exchange P2P Cripto/Efectivo",
+        "flowAmount": 50000,
+        "isSuspicious": true
+      },
+      {
+        "id": 6,
+        "label": "Origen No-KYC 02",
+        "tokenHash": "0x22bb8812cd5432ee77881123456789012002",
+        "role": "unverified_source",
+        "institution": "Corresponsal sin Identificación",
+        "flowAmount": 19500,
+        "isSuspicious": true
+      },
+      {
+        "id": 7,
+        "label": "Origen No-KYC 03",
+        "tokenHash": "0x33cc7723de6543dd66772234567890123003",
+        "role": "unverified_source",
+        "institution": "Cajero Automatizado Anónimo",
+        "flowAmount": 31000,
+        "isSuspicious": true
+      },
+      {
+        "id": 8,
+        "label": "Plataforma Gig Oficial",
+        "tokenHash": "0x99ff6654aa3210cc55443345678901234gig",
+        "role": "legitimate_platform",
+        "institution": "Rappi / Uber Pagos México",
+        "flowAmount": 14200,
+        "isSuspicious": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "e5-2",
+        "from": 5,
+        "to": 2,
+        "amount": 28000,
+        "currency": "MXN",
+        "speed": "Transf. Rápida (18 min)",
+        "isAnomaly": true
+      },
+      {
+        "id": "e5-3",
+        "from": 5,
+        "to": 3,
+        "amount": 22000,
+        "currency": "MXN",
+        "speed": "Transf. Rápida (24 min)",
+        "isAnomaly": true
+      },
+      {
+        "id": "e6-3",
+        "from": 6,
+        "to": 3,
+        "amount": 19500,
+        "currency": "MXN",
+        "speed": "Depósito en Efectivo",
+        "isAnomaly": true
+      },
+      {
+        "id": "e7-4",
+        "from": 7,
+        "to": 4,
+        "amount": 31000,
+        "currency": "MXN",
+        "speed": "Dispersión Simultánea",
+        "isAnomaly": true
+      },
+      {
+        "id": "e2-1",
+        "from": 2,
+        "to": 1,
+        "amount": 27500,
+        "currency": "MXN",
+        "speed": "Fan-In Clúster (<1 hora)",
+        "isAnomaly": true
+      },
+      {
+        "id": "e3-1",
+        "from": 3,
+        "to": 1,
+        "amount": 40000,
+        "currency": "MXN",
+        "speed": "Fan-In Clúster (<1 hora)",
+        "isAnomaly": true
+      },
+      {
+        "id": "e4-1",
+        "from": 4,
+        "to": 1,
+        "amount": 30500,
+        "currency": "MXN",
+        "speed": "Fan-In Clúster (<1 hora)",
+        "isAnomaly": true
+      },
+      {
+        "id": "e8-1",
+        "from": 8,
+        "to": 1,
+        "amount": 14200,
+        "currency": "MXN",
+        "speed": "Dispersión Quincenal Nómina",
+        "isAnomaly": false
+      }
+    ]
+  },
+  "defaultAMLParameters": {
+    "fanInSensitivity": 85,
+    "graphDepthHops": 3,
+    "autoShortCircuit": true,
+    "temporalThresholdHours": 24
+  }
+}
