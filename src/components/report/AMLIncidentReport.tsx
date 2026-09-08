@@ -1,3 +1,4 @@
+import React from 'react';
 import { 
   FileWarning, 
   Printer, 
@@ -30,7 +31,7 @@ export const AMLIncidentReport: React.FC<AMLIncidentReportProps> = ({
       <div className="flex items-center justify-between">
         <button
           onClick={onBackToDashboard}
-          className="px-3 py-1.5 rounded-lg bg-[#121824] border border-[#1e2d42] text-slate-300 hover:text-white hover:border-[#00e599]/50 transition-colors flex items-center gap-2 text-xs font-semibold cursor-pointer"
+          className="px-3.5 py-2 rounded-xl bg-[#0f172a] border border-slate-800 text-slate-300 hover:text-white hover:border-blue-500/50 transition-colors flex items-center gap-2 text-xs font-semibold cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Volver al Panel de Monitoreo</span>
@@ -38,15 +39,15 @@ export const AMLIncidentReport: React.FC<AMLIncidentReportProps> = ({
 
         <button
           onClick={handlePrint}
-          className="px-3.5 py-1.5 rounded-lg bg-[#1a2234] border border-[#1e2d42] text-slate-200 hover:text-white hover:border-[#00e599] transition-colors flex items-center gap-2 text-xs font-semibold cursor-pointer"
+          className="px-4 py-2 rounded-xl bg-[#1e293b] border border-slate-700 text-slate-200 hover:text-white hover:border-blue-500 transition-colors flex items-center gap-2 text-xs font-semibold cursor-pointer"
         >
-          <Printer className="w-4 h-4 text-[#00e599]" />
+          <Printer className="w-4 h-4 text-blue-400" />
           <span>Imprimir / Exportar Acta ROS</span>
         </button>
       </div>
 
       {/* Main Official Incident Sheet */}
-      <div className="bg-[#0d121c] border-2 border-red-500 rounded-2xl p-8 shadow-neon-danger relative overflow-hidden font-mono-data text-slate-300">
+      <div className="bg-[#0b1120] border-2 border-red-500 rounded-2xl p-8 shadow-neon-danger relative overflow-hidden font-mono-data text-slate-300">
         {/* Top Watermark */}
         <div className="absolute top-4 right-4 text-right opacity-40">
           <div className="text-[10px] text-red-400 font-bold">ZERO-TRUST ENCLAVE</div>
@@ -56,7 +57,7 @@ export const AMLIncidentReport: React.FC<AMLIncidentReportProps> = ({
         {/* Title Header */}
         <div className="border-b border-red-500/40 pb-5 mb-6">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 rounded-lg bg-red-950/50 border border-red-500/50 text-red-400">
+            <div className="p-2.5 rounded-xl bg-red-950/50 border border-red-500/50 text-red-400">
               <FileWarning className="w-6 h-6" />
             </div>
             <div>
@@ -74,7 +75,7 @@ export const AMLIncidentReport: React.FC<AMLIncidentReportProps> = ({
         </div>
 
         {/* Case Metadata Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#070a10] p-4 rounded-xl border border-[#1e2d42] mb-6 text-xs">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#070b14] p-4 rounded-xl border border-slate-800 mb-6 text-xs">
           <div>
             <span className="text-slate-500 block mb-0.5">SUJETO AUDITADO:</span>
             <span className="text-white font-bold">Usuario Demo (Gig Worker)</span>
@@ -82,7 +83,7 @@ export const AMLIncidentReport: React.FC<AMLIncidentReportProps> = ({
           </div>
           <div>
             <span className="text-slate-500 block mb-0.5">TOKEN CRIPTOGRÁFICO DESTINO:</span>
-            <span className="text-[#00e599] font-mono-data text-[11px] block break-all">
+            <span className="text-blue-400 font-mono-data text-[11px] block break-all font-semibold">
               0x7f2a9c41b80d3e5f2a11b98c7634f19a008c1
             </span>
           </div>
@@ -145,15 +146,15 @@ export const AMLIncidentReport: React.FC<AMLIncidentReportProps> = ({
         </div>
 
         {/* Signatures & Security Footer */}
-        <div className="pt-4 border-t border-[#1e2d42] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
+        <div className="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
           <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#00e599]" />
+            <Lock className="w-4 h-4 text-blue-400" />
             <span>Firma Criptográfica SHA-256: e8b9...7a4f910c</span>
           </div>
 
           <button
             onClick={onBackToDashboard}
-            className="w-full sm:w-auto px-4 py-2 bg-[#121824] hover:bg-[#1a2234] border border-[#1e2d42] text-slate-200 hover:text-white rounded-lg transition-colors text-xs font-semibold cursor-pointer"
+            className="w-full sm:w-auto px-4 py-2 bg-[#0f172a] hover:bg-slate-800 border border-slate-800 text-slate-200 hover:text-white rounded-xl transition-colors text-xs font-semibold cursor-pointer"
           >
             Cerrar Dictamen y Volver
           </button>

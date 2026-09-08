@@ -26,6 +26,9 @@ export const App: React.FC = () => {
   const [activeView, setActiveView] = useState<ActiveView>('dashboard');
   const [trustImportOpen, setTrustImportOpen] = useState(false);
 
+  // Performance / Animation State
+  const [animationsDisabled, setAnimationsDisabled] = useState(false);
+
   // Dual Engine State
   const [applicants, setApplicants] = useState<Applicant[]>(
     syntheticData.applicants as Applicant[]
@@ -59,11 +62,16 @@ export const App: React.FC = () => {
     setActiveView('analysis');
   };
 
+  const handleToggleAnimations = () => {
+    setAnimationsDisabled((prev) => !prev);
+  };
+
   const handleScanNetwork = () => {
     setDetectionState('SCANNING');
     setHasAuditedDemo(true);
 
-    // Simulate topological scanning latency (1.4 seconds)
+    // Simulate topological scanning latency (1.4 seconds, or 0.4s if animations disabled)
+    const scanLatency = animationsDisabled ? 400 : 1400;
     setTimeout(() => {
       // Short-Circuit Execution!
       setDetectionState('SHORT_CIRCUIT');
@@ -76,7 +84,7 @@ export const App: React.FC = () => {
             : app
         )
       );
-    }, 1400);
+    }, scanLatency);
   };
 
   const handleBlockCredit = () => {
@@ -89,13 +97,15 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0e17] text-slate-100 flex flex-col font-sans selection:bg-[#00e599]/30 selection:text-[#00e599]">
+    <div className={`min-h-screen bg-[#0a0f1d] text-slate-100 flex flex-col font-sans selection:bg-blue-600/30 selection:text-blue-200 ${animationsDisabled ? 'no-animations' : ''}`}>
       {/* Top Header */}
       <Header
         detectionState={detectionState}
         onOpenTrustImport={() => setTrustImportOpen(true)}
         onLogout={handleLogout}
         userEmail={userEmail}
+        animationsDisabled={animationsDisabled}
+        onToggleAnimations={handleToggleAnimations}
       />
 
       <div className="flex-1 flex overflow-hidden">
@@ -109,9 +119,9 @@ export const App: React.FC = () => {
         />
 
         {/* Main Content Area */}
-        <main className="flex-1 overflow-y-auto p-6 relative">
-          {/* Subtle Ambient Glow */}
-          <div className="absolute top-0 right-1/4 w-96 h-96 rounded-full bg-[#00e599]/5 blur-[120px] pointer-events-none" />
+        <main className="flex-1 overflow-y-auto p-6 lg:p-8 relative">
+          {/* Ambient Corporate Blue Accent Glow */}
+          <div className="absolute top-0 right-1/4 w-96 h-96 rounded-full bg-blue-600/5 blur-[120px] pointer-events-none" />
 
           <div className="relative z-10 max-w-7xl mx-auto">
             {activeView === 'dashboard' && (
@@ -135,6 +145,8 @@ export const App: React.FC = () => {
                 onBack={() => setActiveView('dashboard')}
                 onScanNetwork={handleScanNetwork}
                 onBlockCredit={handleBlockCredit}
+                animationsDisabled={animationsDisabled}
+                onToggleAnimations={handleToggleAnimations}
               />
             )}
 

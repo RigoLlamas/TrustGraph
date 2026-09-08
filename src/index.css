@@ -3,11 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --bg-cyber: #0a0e17;
-  --surface-cyber: #121824;
-  --surface-hover: #1a2234;
-  --border-cyber: #1e2d42;
-  --mint: #00e599;
+  --bg-cyber: #0a0f1d;
+  --surface-cyber: #111827;
+  --surface-hover: #1e293b;
+  --border-cyber: #1e293b;
+  --blue-primary: #2563eb;
+  --blue-secondary: #3b82f6;
+  --mint: #2563eb; /* Fallback alias */
   --amber: #f59e0b;
   --danger: #ef4444;
 }
@@ -20,12 +22,12 @@ body {
   padding: 0;
 }
 
-/* Cyber Grid background */
+/* Cyber Grid background - Refined Dark Navy */
 .cyber-grid {
-  background-color: #070a10;
+  background-color: #070b14;
   background-image: 
-    linear-gradient(rgba(30, 45, 66, 0.4) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(30, 45, 66, 0.4) 1px, transparent 1px);
+    linear-gradient(rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -35,27 +37,31 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0e17;
+  background: #0a0f1d;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e2d42;
+  background: #1e293b;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2d405d;
+  background: #334155;
 }
 
 /* Glassmorphism utility */
 .glass-panel {
-  background: rgba(18, 24, 36, 0.85);
+  background: rgba(17, 24, 39, 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(30, 45, 66, 0.9);
+  border: 1px solid rgba(30, 41, 59, 0.9);
 }
 
-/* Neon Glows */
+/* Professional Corporate Glows */
+.glow-blue {
+  box-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
+}
+
 .glow-mint {
-  box-shadow: 0 0 25px rgba(0, 229, 153, 0.35);
+  box-shadow: 0 0 20px rgba(37, 99, 235, 0.3); /* Remapped from neon green to corporate blue */
 }
 
 .glow-danger {
@@ -99,4 +105,31 @@ body {
 /* Monospace code styling */
 .font-mono-data {
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* Global Performance & Animation Disabling Utility */
+.no-animations,
+.no-animations *,
+.no-animations *::before,
+.no-animations *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+.no-animations .animate-spin,
+.no-animations .animate-ping,
+.no-animations .animate-pulse,
+.no-animations .animate-bounce,
+.no-animations .alert-pulse,
+.no-animations .animate-scanline {
+  animation: none !important;
+}
+
+.no-animations .hover\:scale-105:hover,
+.no-animations .active\:scale-95:active,
+.no-animations .hover\:-translate-y-0\.5:hover,
+.no-animations .group-hover\:translate-x-1:hover {
+  transform: none !important;
 }

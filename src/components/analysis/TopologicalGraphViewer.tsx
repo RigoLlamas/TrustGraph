@@ -8,7 +8,9 @@ import {
   ShieldAlert, 
   Play, 
   AlertTriangle,
-  Layers
+  Layers,
+  Zap,
+  ZapOff
 } from 'lucide-react';
 import { NetworkNode, NetworkEdge, DetectionState } from '../../types';
 
@@ -18,6 +20,8 @@ interface TopologicalGraphViewerProps {
   detectionState: DetectionState;
   onScanNetwork: () => void;
   onSelectNode?: (node: NetworkNode | null) => void;
+  animationsDisabled?: boolean;
+  onToggleAnimations?: () => void;
 }
 
 export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
@@ -26,6 +30,8 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
   detectionState,
   onScanNetwork,
   onSelectNode,
+  animationsDisabled = false,
+  onToggleAnimations,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const networkRef = useRef<Network | null>(null);
@@ -38,16 +44,16 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
   const isShortCircuit = detectionState === 'SHORT_CIRCUIT' || detectionState === 'BLOCKED';
   const isScanning = detectionState === 'SCANNING';
 
-  // Format node for vis-network
+  // Format node for vis-network with corporate blue palette (no neon green)
   const getVisNode = (n: NetworkNode, isThreatDetected: boolean) => {
     let bgColor = '#64748b';
     let borderColor = 'transparent';
     let size = 12;
-    let glowColor = '#64748b';
+    let glowColor = '#3b82f6';
 
     if (n.role === 'target') {
-      bgColor = isThreatDetected ? '#ef4444' : '#00e599';
-      glowColor = isThreatDetected ? '#ef4444' : '#00e599';
+      bgColor = isThreatDetected ? '#ef4444' : '#2563eb';
+      glowColor = isThreatDetected ? '#ef4444' : '#3b82f6';
       size = 22;
     } else if (n.role === 'bridge') {
       bgColor = isThreatDetected ? '#ef4444' : '#f59e0b';
@@ -58,7 +64,7 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
       glowColor = '#64748b';
       size = 10;
     } else if (n.role === 'legitimate_platform') {
-      bgColor = '#38bdf8';
+      bgColor = '#0284c7';
       glowColor = '#38bdf8';
       size = 13;
     }
@@ -85,7 +91,7 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
       shadow: {
         enabled: true,
         color: glowColor,
-        size: isThreatDetected && n.role === 'target' ? 25 : 12,
+        size: isThreatDetected && n.role === 'target' ? 22 : 10,
         x: 0,
         y: 0,
       },
@@ -152,21 +158,24 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
       edges: edgesDataSet as any,
     };
 
+    // Physics configuration with support for disabled animations / low-resource mode
     const options = {
-      physics: {
-        solver: 'forceAtlas2Based',
-        forceAtlas2Based: {
-          gravitationalConstant: -70,
-          centralGravity: 0.015,
-          springLength: 110,
-          springConstant: 0.08,
-          damping: 0.4,
-          avoidOverlap: 0.5,
-        },
-        stabilization: {
-          iterations: 150,
-        },
-      },
+      physics: animationsDisabled
+        ? { enabled: false }
+        : {
+            solver: 'forceAtlas2Based',
+            forceAtlas2Based: {
+              gravitationalConstant: -70,
+              centralGravity: 0.015,
+              springLength: 110,
+              springConstant: 0.08,
+              damping: 0.4,
+              avoidOverlap: 0.5,
+            },
+            stabilization: {
+              iterations: 150,
+            },
+          },
       interaction: {
         hover: true,
         tooltipDelay: 100,
@@ -176,6 +185,10 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
 
     const network = new Network(containerRef.current, data, options);
     networkRef.current = network;
+
+    if (animationsDisabled) {
+      network.stopSimulation();
+    }
 
     // Handle node selection
     network.on('click', (params) => {
@@ -196,6 +209,37 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
     };
   }, []);
 
+  // React to dynamic animationsDisabled changes in Vis.js
+  useEffect(() => {
+    if (!networkRef.current) return;
+
+    if (animationsDisabled) {
+      networkRef.current.setOptions({
+        physics: { enabled: false },
+      });
+      networkRef.current.stopSimulation();
+    } else {
+      networkRef.current.setOptions({
+        physics: {
+          enabled: true,
+          solver: 'forceAtlas2Based',
+          forceAtlas2Based: {
+            gravitationalConstant: -70,
+            centralGravity: 0.015,
+            springLength: 110,
+            springConstant: 0.08,
+            damping: 0.4,
+            avoidOverlap: 0.5,
+          },
+          stabilization: {
+            iterations: 150,
+          },
+        },
+      });
+      networkRef.current.startSimulation();
+    }
+  }, [animationsDisabled]);
+
   // Sync state changes with Vis.js
   useEffect(() => {
     if (!nodesDataSetRef.current || !edgesDataSetRef.current) return;
@@ -212,16 +256,20 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
     });
 
     if (isShortCircuit && networkRef.current) {
-      // Focus smoothly on target node
-      networkRef.current.focus(1, {
-        scale: 1.1,
-        animation: {
-          duration: 800,
-          easingFunction: 'easeInOutQuad',
-        },
-      });
+      // Focus smoothly on target node, or instantly if animations are disabled
+      if (animationsDisabled) {
+        networkRef.current.focus(1, { scale: 1.1, animation: false });
+      } else {
+        networkRef.current.focus(1, {
+          scale: 1.1,
+          animation: {
+            duration: 800,
+            easingFunction: 'easeInOutQuad',
+          },
+        });
+      }
     }
-  }, [isShortCircuit]);
+  }, [isShortCircuit, animationsDisabled]);
 
   // Handle Controls
   const handleZoomIn = () => {
@@ -229,7 +277,7 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
       const scale = networkRef.current.getScale();
       networkRef.current.moveTo({
         scale: scale * 1.3,
-        animation: { duration: 300, easingFunction: 'easeInOutQuad' },
+        animation: animationsDisabled ? false : { duration: 300, easingFunction: 'easeInOutQuad' },
       });
     }
   };
@@ -239,7 +287,7 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
       const scale = networkRef.current.getScale();
       networkRef.current.moveTo({
         scale: scale / 1.3,
-        animation: { duration: 300, easingFunction: 'easeInOutQuad' },
+        animation: animationsDisabled ? false : { duration: 300, easingFunction: 'easeInOutQuad' },
       });
     }
   };
@@ -247,7 +295,7 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
   const handleFit = () => {
     if (networkRef.current) {
       networkRef.current.fit({
-        animation: { duration: 400, easingFunction: 'easeInOutQuad' },
+        animation: animationsDisabled ? false : { duration: 400, easingFunction: 'easeInOutQuad' },
       });
     }
   };
@@ -276,24 +324,24 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
 
     if (networkRef.current) {
       networkRef.current.fit({
-        animation: { duration: 400, easingFunction: 'easeInOutQuad' },
+        animation: animationsDisabled ? false : { duration: 400, easingFunction: 'easeInOutQuad' },
       });
     }
   };
 
   return (
-    <div className="bg-[#121824] border border-[#1e2d42] rounded-2xl p-6 flex flex-col shadow-xl relative overflow-hidden">
+    <div className="bg-[#0f172a] border border-slate-800 rounded-2xl p-6 flex flex-col shadow-xl relative overflow-hidden">
       {/* Panel Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-3 border-b border-[#1e2d42]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-3 border-b border-slate-800">
         <div>
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#00e599]" />
+            <Layers className="w-4 h-4 text-blue-400" />
             <h3 className="text-sm font-bold text-white tracking-wide uppercase font-mono-data">
               Escudo Antifraude (Motor Topológico)
             </h3>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Mapeo neuronal de conexiones interbancarias tokenizadas (Zero PII).
+            Mapeo de conexiones interbancarias tokenizadas (Zero PII).
           </p>
         </div>
 
@@ -302,19 +350,19 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
           {detectionState === 'IDLE' ? (
             <button
               onClick={onScanNetwork}
-              className="px-4 py-2 bg-[#00e599] hover:bg-[#00c784] text-[#0a0e17] font-semibold text-xs rounded-lg shadow-neon-mint transition-all flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95"
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-glow-blue-sm transition-all flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Escanear Red Transaccional</span>
             </button>
           ) : isScanning ? (
-            <div className="px-4 py-2 bg-amber-500/20 border border-amber-500/50 text-amber-300 font-mono-data text-xs rounded-lg flex items-center gap-2">
+            <div className="px-4 py-2 bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono-data text-xs rounded-xl flex items-center gap-2">
               <span className="h-3 w-3 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
               <span>Analizando Conexiones Dirigidas...</span>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1.5 bg-red-950/40 border border-red-500/50 text-red-300 text-xs font-mono-data rounded-lg font-semibold flex items-center gap-1.5 alert-pulse">
+              <span className="px-3.5 py-1.5 bg-red-950/40 border border-red-500/50 text-red-300 text-xs font-mono-data rounded-xl font-semibold flex items-center gap-2 alert-pulse">
                 <ShieldAlert className="w-4 h-4 text-red-400" />
                 AMENAZA CONFIRMADA
               </span>
@@ -324,60 +372,86 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
       </div>
 
       {/* Graph Area / Canvas Container */}
-      <div className="relative w-full h-[440px] rounded-xl overflow-hidden border border-[#1e2d42] bg-[#070a10]">
-        {/* Cybernet Grid Background */}
+      <div className="relative w-full h-[460px] rounded-xl overflow-hidden border border-slate-800 bg-[#070b14]">
+        {/* Subtle Cybernet Grid Background */}
         <div className="absolute inset-0 cyber-grid pointer-events-none" />
+
+        {/* Static rendering badge if animations are disabled */}
+        {animationsDisabled && (
+          <div className="absolute top-3 left-3 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-lg text-[10px] font-mono-data text-amber-300 flex items-center gap-1.5 z-10 backdrop-blur-md">
+            <ZapOff className="w-3 h-3 text-amber-400" />
+            <span>Modo Estático Activo (Física y Animaciones Pausadas)</span>
+          </div>
+        )}
 
         {/* Vis.js Canvas */}
         <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
         {/* Floating Controls Toolbar */}
-        <div className="absolute top-3 right-3 flex flex-col gap-1.5 bg-[#121824]/90 p-1.5 rounded-lg border border-[#1e2d42] backdrop-blur-md shadow-lg z-10">
+        <div className="absolute top-3 right-3 flex flex-col gap-1.5 bg-[#0f172a]/95 p-1.5 rounded-xl border border-slate-800 backdrop-blur-md shadow-lg z-10">
           <button
             onClick={handleZoomIn}
-            className="p-1.5 hover:bg-[#1a2234] rounded text-slate-300 hover:text-white transition-colors"
+            className="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 hover:text-white transition-colors"
             title="Acercar (Zoom In)"
           >
             <ZoomIn className="w-4 h-4" />
           </button>
           <button
             onClick={handleZoomOut}
-            className="p-1.5 hover:bg-[#1a2234] rounded text-slate-300 hover:text-white transition-colors"
+            className="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 hover:text-white transition-colors"
             title="Alejar (Zoom Out)"
           >
             <ZoomOut className="w-4 h-4" />
           </button>
           <button
             onClick={handleFit}
-            className="p-1.5 hover:bg-[#1a2234] rounded text-slate-300 hover:text-white transition-colors"
+            className="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 hover:text-white transition-colors"
             title="Centrar Red (Fit)"
           >
             <Maximize2 className="w-4 h-4" />
           </button>
-          <div className="h-px bg-[#1e2d42] my-0.5" />
+          <div className="h-px bg-slate-800 my-0.5" />
           <button
             onClick={handleToggleFilter}
-            className={`p-1.5 rounded transition-all ${
+            className={`p-1.5 rounded-lg transition-all ${
               isFiltered
-                ? 'bg-red-500 text-white shadow-neon-danger'
-                : 'hover:bg-[#1a2234] text-slate-300 hover:text-white'
+                ? 'bg-red-600 text-white shadow-sm'
+                : 'hover:bg-slate-800 text-slate-300 hover:text-white'
             }`}
             title={isFiltered ? 'Restaurar todos los nodos' : 'Aislar Amenaza Fan-In'}
           >
             <Filter className="w-4 h-4" />
           </button>
+
+          {/* Quick toggle inside the graph toolbar */}
+          {onToggleAnimations && (
+            <>
+              <div className="h-px bg-slate-800 my-0.5" />
+              <button
+                onClick={onToggleAnimations}
+                className={`p-1.5 rounded-lg transition-all ${
+                  animationsDisabled
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                    : 'hover:bg-slate-800 text-slate-400 hover:text-blue-400'
+                }`}
+                title={animationsDisabled ? 'Habilitar física interactiva' : 'Detener física y animaciones'}
+              >
+                {animationsDisabled ? <ZapOff className="w-4 h-4" /> : <Zap className="w-4 h-4" />}
+              </button>
+            </>
+          )}
         </div>
 
         {/* Legend Overlay */}
-        <div className="absolute bottom-3 left-3 bg-[#121824]/90 p-2.5 rounded-lg border border-[#1e2d42] backdrop-blur-md text-[10px] font-mono-data space-y-1 z-10 hidden sm:block">
+        <div className="absolute bottom-3 left-3 bg-[#0f172a]/95 p-3 rounded-xl border border-slate-800 backdrop-blur-md text-[10px] font-mono-data space-y-1.5 z-10 hidden sm:block shadow-lg">
           <div className="text-slate-400 font-semibold mb-1">Topología de Nodos:</div>
           <div className="flex items-center gap-2 text-slate-300">
             <span
               className={`w-2.5 h-2.5 rounded-full ${
-                isShortCircuit ? 'bg-red-500' : 'bg-[#00e599]'
+                isShortCircuit ? 'bg-red-500' : 'bg-blue-500'
               }`}
             />
-            <span>{isShortCircuit ? 'Nodo Target (Comprometido)' : 'Nodo Target (Demo)'}</span>
+            <span>{isShortCircuit ? 'Nodo Target (Comprometido)' : 'Nodo Target (Auditado)'}</span>
           </div>
           <div className="flex items-center gap-2 text-slate-300">
             <span
@@ -399,27 +473,27 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
 
         {/* Selected Node Details Mini Inspector */}
         {selectedNodeInfo && (
-          <div className="absolute top-3 left-3 max-w-xs bg-[#121824]/95 p-3 rounded-lg border border-[#1e2d42] backdrop-blur-md z-10 text-xs shadow-2xl animate-fadeIn">
-            <div className="flex items-center justify-between mb-1 pb-1 border-b border-[#1e2d42]">
+          <div className="absolute top-12 left-3 max-w-xs bg-[#0f172a]/95 p-3.5 rounded-xl border border-slate-800 backdrop-blur-md z-10 text-xs shadow-2xl animate-fadeIn">
+            <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-800">
               <span className="font-bold text-white">{selectedNodeInfo.label}</span>
-              <span className="text-[10px] font-mono-data px-1.5 py-0.2 rounded bg-[#0a0e17] text-[#00e599]">
+              <span className="text-[10px] font-mono-data px-1.5 py-0.5 rounded bg-slate-900 text-blue-400 border border-slate-800">
                 ID #{selectedNodeInfo.id}
               </span>
             </div>
-            <div className="space-y-1 text-[11px] text-slate-300">
+            <div className="space-y-1.5 text-[11px] text-slate-300">
               <div>
                 <span className="text-slate-400">Hash SHA-256: </span>
-                <span className="font-mono-data text-[10px] text-slate-200">
+                <span className="font-mono-data text-[10px] text-slate-300">
                   {selectedNodeInfo.tokenHash.substring(0, 16)}...
                 </span>
               </div>
               <div>
                 <span className="text-slate-400">Institución: </span>
-                <span>{selectedNodeInfo.institution}</span>
+                <span className="text-slate-200">{selectedNodeInfo.institution}</span>
               </div>
               <div>
                 <span className="text-slate-400">Flujo Acumulado: </span>
-                <span className="font-mono-data text-[#00e599]">
+                <span className="font-mono-data text-blue-400 font-semibold">
                   ${selectedNodeInfo.flowAmount.toLocaleString()} MXN
                 </span>
               </div>
@@ -442,13 +516,13 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
 
       {/* Critical AML Alert Box upon Short-Circuit */}
       {isShortCircuit && (
-        <div className="mt-4 p-3.5 bg-red-950/40 border border-red-500/50 rounded-xl flex items-start gap-3 alert-pulse">
+        <div className="mt-4 p-4 bg-red-950/40 border border-red-500/50 rounded-xl flex items-start gap-3 alert-pulse">
           <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5 animate-bounce" />
           <div className="text-xs">
             <div className="font-bold text-red-300 font-mono-data">
               ALERTA AML CRÍTICA // PATRÓN FAN-IN DETECTADO
             </div>
-            <div className="text-slate-300 mt-0.5 leading-relaxed">
+            <div className="text-slate-300 mt-1 leading-relaxed">
               Múltiples cuentas sin KYC canalizaron fondos de manera coordinada hacia 3 cuentas puente
               que transfirieron simultáneamente <strong>$98,000 MXN</strong> al nodo objetivo en menos de 24 horas.
             </div>

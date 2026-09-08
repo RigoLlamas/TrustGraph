@@ -24,16 +24,16 @@ export const AMLParameters: React.FC<AMLParametersProps> = ({
   return (
     <div className="max-w-3xl mx-auto space-y-5 animate-fadeIn">
       {/* Header */}
-      <div className="bg-[#121824] border border-[#1e2d42] p-5 rounded-2xl">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-[#0a0e17] border border-[#1e2d42] text-[#00e599]">
+      <div className="bg-[#0f172a] border border-slate-800 p-6 rounded-2xl shadow-sm">
+        <div className="flex items-center gap-3.5">
+          <div className="p-2.5 rounded-xl bg-[#0a0f1d] border border-blue-500/20 text-blue-400">
             <Sliders className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white">
+            <h2 className="text-base font-bold text-white tracking-tight">
               Configuración de Parámetros del Motor AML
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-400 mt-0.5">
               Ajuste de hiperparámetros topológicos y sensibilidad de cortocircuito para detección de lavado.
             </p>
           </div>
@@ -41,15 +41,15 @@ export const AMLParameters: React.FC<AMLParametersProps> = ({
       </div>
 
       {/* Configuration Form */}
-      <form onSubmit={handleSave} className="bg-[#121824] border border-[#1e2d42] p-6 rounded-2xl space-y-6">
+      <form onSubmit={handleSave} className="bg-[#0f172a] border border-slate-800 p-6 sm:p-8 rounded-2xl space-y-6 shadow-sm">
         {/* Param 1: Fan-In Sensitivity */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label className="text-xs font-semibold text-slate-200 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-[#00e599]" />
+              <Zap className="w-4 h-4 text-blue-400" />
               <span>Sensibilidad del Patrón Fan-In (Concentración Rápida)</span>
             </label>
-            <span className="text-xs font-mono-data px-2 py-0.5 rounded bg-[#0a0e17] border border-[#1e2d42] text-[#00e599] font-bold">
+            <span className="text-xs font-mono-data px-2.5 py-0.5 rounded-md bg-[#0a0f1d] border border-blue-500/30 text-blue-400 font-bold">
               {params.fanInSensitivity}%
             </span>
           </div>
@@ -62,18 +62,18 @@ export const AMLParameters: React.FC<AMLParametersProps> = ({
             max="100"
             value={params.fanInSensitivity}
             onChange={(e) => setParams({ ...params, fanInSensitivity: Number(e.target.value) })}
-            className="w-full accent-[#00e599] cursor-pointer"
+            className="w-full accent-blue-600 cursor-pointer"
           />
         </div>
 
         {/* Param 2: Graph Depth Hops */}
-        <div className="space-y-2 pt-4 border-t border-[#1e2d42]">
+        <div className="space-y-2 pt-4 border-t border-slate-800">
           <div className="flex items-center justify-between">
             <label className="text-xs font-semibold text-slate-200 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#00e599]" />
+              <Layers className="w-4 h-4 text-blue-400" />
               <span>Profundidad Topológica del Grafo (Saltos / Hops)</span>
             </label>
-            <span className="text-xs font-mono-data px-2 py-0.5 rounded bg-[#0a0e17] border border-[#1e2d42] text-slate-300">
+            <span className="text-xs font-mono-data px-2.5 py-0.5 rounded-md bg-[#0a0f1d] border border-slate-800 text-slate-300">
               {params.graphDepthHops} Saltos
             </span>
           </div>
@@ -83,7 +83,7 @@ export const AMLParameters: React.FC<AMLParametersProps> = ({
           <select
             value={params.graphDepthHops}
             onChange={(e) => setParams({ ...params, graphDepthHops: Number(e.target.value) })}
-            className="w-full px-3 py-2 bg-[#0a0e17] border border-[#1e2d42] rounded-lg text-xs text-slate-200 focus:outline-none focus:border-[#00e599]"
+            className="w-full px-3.5 py-2.5 bg-[#0a0f1d] border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-sans"
           >
             <option value={1}>Nivel 1 (Directo - Solo pagadores inmediatos)</option>
             <option value={2}>Nivel 2 (Cuentas Puente y primer salto)</option>
@@ -92,13 +92,13 @@ export const AMLParameters: React.FC<AMLParametersProps> = ({
         </div>
 
         {/* Param 3: Temporal Window */}
-        <div className="space-y-2 pt-4 border-t border-[#1e2d42]">
+        <div className="space-y-2 pt-4 border-t border-slate-800">
           <div className="flex items-center justify-between">
             <label className="text-xs font-semibold text-slate-200 flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#00e599]" />
+              <Clock className="w-4 h-4 text-blue-400" />
               <span>Ventana Temporal de Concentración</span>
             </label>
-            <span className="text-xs font-mono-data px-2 py-0.5 rounded bg-[#0a0e17] border border-[#1e2d42] text-slate-300">
+            <span className="text-xs font-mono-data px-2.5 py-0.5 rounded-md bg-[#0a0f1d] border border-slate-800 text-slate-300">
               {params.temporalThresholdHours} horas
             </span>
           </div>
@@ -108,7 +108,7 @@ export const AMLParameters: React.FC<AMLParametersProps> = ({
           <select
             value={params.temporalThresholdHours}
             onChange={(e) => setParams({ ...params, temporalThresholdHours: Number(e.target.value) })}
-            className="w-full px-3 py-2 bg-[#0a0e17] border border-[#1e2d42] rounded-lg text-xs text-slate-200 focus:outline-none focus:border-[#00e599]"
+            className="w-full px-3.5 py-2.5 bg-[#0a0f1d] border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-sans"
           >
             <option value={12}>12 Horas (Ultra-rápido / Flash mule)</option>
             <option value={24}>24 Horas (Estándar recomendado)</option>
@@ -117,10 +117,10 @@ export const AMLParameters: React.FC<AMLParametersProps> = ({
         </div>
 
         {/* Param 4: Automatic Short-Circuit Switch */}
-        <div className="pt-4 border-t border-[#1e2d42] flex items-center justify-between">
+        <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
           <div>
             <div className="text-xs font-semibold text-slate-200 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#00e599]" />
+              <ShieldCheck className="w-4 h-4 text-blue-400" />
               <span>Lógica de Cortocircuito Automático (Short-Circuit)</span>
             </div>
             <p className="text-[11px] text-slate-400 mt-0.5">
@@ -134,26 +134,26 @@ export const AMLParameters: React.FC<AMLParametersProps> = ({
               onChange={(e) => setParams({ ...params, autoShortCircuit: e.target.checked })}
               className="sr-only peer"
             />
-            <div className="w-11 h-6 bg-[#0a0e17] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#00e599]"></div>
+            <div className="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
           </label>
         </div>
 
         {/* Save button & success alert */}
-        <div className="pt-4 border-t border-[#1e2d42] flex items-center justify-between">
+        <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
           {savedSuccess ? (
-            <div className="flex items-center gap-2 text-xs text-[#00e599] font-semibold">
+            <div className="flex items-center gap-2 text-xs text-blue-400 font-semibold">
               <CheckCircle2 className="w-4 h-4" />
               <span>Parámetros actualizados y propagados al motor.</span>
             </div>
           ) : (
-            <div className="text-[11px] text-slate-500 font-mono-data">
+            <div className="text-[11px] text-slate-400 font-mono-data">
               Los cambios afectan la evaluación en tiempo real.
             </div>
           )}
 
           <button
             type="submit"
-            className="px-5 py-2.5 bg-[#00e599] hover:bg-[#00c784] text-[#0a0e17] font-semibold text-xs rounded-xl shadow-neon-mint transition-all cursor-pointer"
+            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-glow-blue-sm transition-all cursor-pointer"
           >
             Guardar Reglas del Motor
           </button>
