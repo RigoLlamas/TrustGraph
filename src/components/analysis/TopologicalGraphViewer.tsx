@@ -10,7 +10,8 @@ import {
   AlertTriangle,
   Layers,
   Zap,
-  ZapOff
+  ZapOff,
+  CheckCircle2
 } from 'lucide-react';
 import { NetworkNode, NetworkEdge, DetectionState } from '../../types';
 
@@ -359,6 +360,13 @@ export const TopologicalGraphViewer: React.FC<TopologicalGraphViewerProps> = ({
             <div className="px-4 py-2 bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono-data text-xs rounded-xl flex items-center gap-2">
               <span className="h-3 w-3 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
               <span>Analizando Conexiones Dirigidas...</span>
+            </div>
+          ) : detectionState === 'APPROVED' ? (
+            <div className="flex items-center gap-2">
+              <span className="px-3.5 py-1.5 bg-emerald-950/40 border border-emerald-500/50 text-emerald-300 text-xs font-mono-data rounded-xl font-semibold flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                RED AUDITADA // CONEXIONES LIMPIAS
+              </span>
             </div>
           ) : (
             <div className="flex items-center gap-2">

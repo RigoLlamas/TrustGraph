@@ -16,14 +16,17 @@ interface QuantitativeScoreCardProps {
   metrics: OpenFinanceMetrics;
   detectionState: DetectionState;
   onBlockCredit: () => void;
+  onApproveCredit?: () => void;
 }
 
 export const QuantitativeScoreCard: React.FC<QuantitativeScoreCardProps> = ({
   metrics,
   detectionState,
   onBlockCredit,
+  onApproveCredit,
 }) => {
   const isShortCircuit = detectionState === 'SHORT_CIRCUIT' || detectionState === 'BLOCKED';
+  const isApproved = detectionState === 'APPROVED';
 
   return (
     <div className="bg-[#0f172a] border border-slate-800 rounded-2xl p-6 flex flex-col justify-between shadow-xl relative overflow-hidden transition-all duration-500">
@@ -174,6 +177,14 @@ export const QuantitativeScoreCard: React.FC<QuantitativeScoreCardProps> = ({
           >
             <ShieldAlert className="w-4 h-4" />
             <span>Emitir Bloqueo y Generar Reporte ROS</span>
+          </button>
+        ) : isApproved ? (
+          <button
+            onClick={onApproveCredit}
+            className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <CheckCircle2 className="w-4 h-4" />
+            <span>Aprobar Microcrédito (Consenso Validado)</span>
           </button>
         ) : (
           <div className="p-3.5 bg-slate-900/80 rounded-xl border border-slate-800 flex items-center gap-3 text-xs text-slate-400">

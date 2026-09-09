@@ -1,4 +1,4 @@
-export type DetectionState = 'IDLE' | 'SCANNING' | 'SHORT_CIRCUIT' | 'BLOCKED';
+export type DetectionState = 'IDLE' | 'SCANNING' | 'SHORT_CIRCUIT' | 'APPROVED' | 'BLOCKED';
 
 export type ActiveView = 'dashboard' | 'analysis' | 'parameters' | 'report';
 
@@ -9,10 +9,17 @@ export interface Applicant {
   role: string;
   amount: number;
   currency: string;
-  status: 'En Cola' | 'Prioridad Alta' | 'En Revisión' | 'Bloqueado';
+  status: 'En Cola' | 'Prioridad Alta' | 'En Revisión' | 'Bloqueado' | 'Aprobado';
   riskCategory: 'Bajo' | 'Medio' | 'Alto' | 'Crítico';
   isDemo: boolean;
   notes: string;
+  // Per-applicant Open Finance & Network graph
+  metrics?: OpenFinanceMetrics;
+  network?: {
+    nodes: NetworkNode[];
+    edges: NetworkEdge[];
+  };
+  biweeklyDeposits?: number[];
 }
 
 export interface OpenFinanceMetrics {
@@ -45,6 +52,7 @@ export interface NetworkEdge {
   currency: string;
   speed: string; // e.g. "< 2 horas"
   isAnomaly: boolean;
+  timestampDeltaMinutes?: number;
 }
 
 export interface AMLParameters {
@@ -60,11 +68,64 @@ export interface IncidentReportData {
   applicantId: string;
   applicantName: string;
   initialScore: number;
-  verdict: 'BLOQUEADO' | 'RECHAZADO' | 'EN_OBSERVACION';
+  verdict: 'BLOQUEADO' | 'RECHAZADO' | 'EN_OBSERVACION' | 'APROBADO';
   patternDetected: string;
   compromisedNodesCount: number;
   bridgeAccounts: string[];
   unverifiedSources: string[];
   totalDivertedVolume: number;
   legalNotice: string;
+}
+
+// -------------------------------------------------------------
+// Differentiated Risk Agents & Topological Engine Types
+// -------------------------------------------------------------
+
+export type AgentRole = 'underwriter' | 'network_sentinel' | 'zero_trust_enclave' | 'risk_arbiter';
+
+export interface AgentVerdict {
+  agentId: string;
+  agentName: string;
+  agentRole: AgentRole;
+  status: 'PENDING' | 'ANALYZING' | 'APPROVED' | 'FLAGGED' | 'VETO';
+  confidenceScore: number; // 0 - 100
+  summary: string;
+  keyFindings: string[];
+  metricsEvaluated: Record<string, any>;
+  timestamp: string;
+}
+
+export interface CommitteeConsensus {
+  overallVerdict: 'APPROVED' | 'DENIED' | 'SHORT_CIRCUIT_AML' | 'UNDER_REVIEW';
+  arbiterRationale: string;
+  shortCircuitTriggered: boolean;
+  agentVerdicts: AgentVerdict[];
+  auditHash: string;
+  timestamp: string;
+}
+
+export interface TopologicalAnalysisResult {
+  inDegree: number;
+  capitalConcentrationRate: number; // Cr (%)
+  totalInflow: number;
+  bridgeInflow: number;
+  minHopDurationMinutes: number;
+  isFanInDetected: boolean;
+  isFanOutDetected: boolean;
+  isSmurfingDetected: boolean;
+  criticalNodes: number[];
+  criticalEdges: string[];
+  threatDescription: string;
+  patternType: 'FAN_IN_ALTA_DENSIDAD' | 'FAN_OUT_DISPERSION' | 'PITUFEO_SMURFING' | 'RED_LIMPIA';
+}
+
+export interface ScoreCalculationResult {
+  score: number;
+  grade: 'A+' | 'A' | 'B' | 'C' | 'D' | 'F';
+  netIncome: number;
+  volatilityRate: number;
+  dtiRatio: number;
+  payerDiversityScore: number;
+  recommendedLimit: number;
+  status: string;
 }

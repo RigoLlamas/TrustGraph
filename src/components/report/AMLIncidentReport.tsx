@@ -6,15 +6,17 @@ import {
   Lock,
   AlertTriangle
 } from 'lucide-react';
-import { IncidentReportData } from '../../types';
+import { IncidentReportData, Applicant } from '../../types';
 
 interface AMLIncidentReportProps {
   onBackToDashboard: () => void;
+  applicant?: Applicant;
   reportData?: IncidentReportData;
 }
 
 export const AMLIncidentReport: React.FC<AMLIncidentReportProps> = ({
   onBackToDashboard,
+  applicant,
 }) => {
   const currentDate = new Date().toLocaleString('es-MX', {
     dateStyle: 'full',
@@ -78,25 +80,25 @@ export const AMLIncidentReport: React.FC<AMLIncidentReportProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#070b14] p-4 rounded-xl border border-slate-800 mb-6 text-xs">
           <div>
             <span className="text-slate-500 block mb-0.5">SUJETO AUDITADO:</span>
-            <span className="text-white font-bold">Usuario Demo (Gig Worker)</span>
-            <span className="text-slate-400 block text-[11px]">ID Solicitud: #REQ-902</span>
+            <span className="text-white font-bold">{applicant?.name || 'Usuario Demo (Gig Worker)'}</span>
+            <span className="text-slate-400 block text-[11px]">ID Solicitud: {applicant?.applicantId || '#REQ-902'}</span>
           </div>
           <div>
             <span className="text-slate-500 block mb-0.5">TOKEN CRIPTOGRÁFICO DESTINO:</span>
             <span className="text-blue-400 font-mono-data text-[11px] block break-all font-semibold">
-              0x7f2a9c41b80d3e5f2a11b98c7634f19a008c1
+              {applicant?.network?.nodes[0]?.tokenHash || '0x7f2a9c41b80d3e5f2a11b98c7634f19a008c1'}
             </span>
           </div>
           <div>
             <span className="text-slate-500 block mb-0.5">SCORE CUANTITATIVO PREVIO:</span>
             <span className="text-slate-300">
-              780 pts (Grado A+){' '}
+              {applicant?.metrics?.gigScore || 780} pts ({applicant?.metrics?.scoreStatus ? applicant.metrics.scoreStatus.split(' ')[2] || 'Grado A+' : 'Grado A+'}){' '}
               <strong className="text-red-400">[IGNORADO POR CORTOCIRCUITO]</strong>
             </span>
           </div>
           <div>
             <span className="text-slate-500 block mb-0.5">MONTO EN RIESGO:</span>
-            <span className="text-white font-bold">$85,000 MXN</span>
+            <span className="text-white font-bold">${(applicant?.amount || 85000).toLocaleString()} {applicant?.currency || 'MXN'}</span>
           </div>
         </div>
 

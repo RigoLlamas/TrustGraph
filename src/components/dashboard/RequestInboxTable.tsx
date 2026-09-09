@@ -151,17 +151,22 @@ export const RequestInboxTable: React.FC<RequestInboxTableProps> = ({
 
                   {/* Dual Engine Status */}
                   <td className="py-4 px-6">
-                    {isTargetDemo && isAlarm ? (
+                    {app.status === 'Bloqueado' ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono-data bg-red-950/60 text-red-300 border border-red-700/60 font-semibold alert-pulse">
                         <ShieldAlert className="w-3.5 h-3.5 text-red-400" />
                         BLOQUEADO (AML)
+                      </span>
+                    ) : app.status === 'Aprobado' ? (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono-data bg-emerald-950/60 text-emerald-300 border border-emerald-700/60 font-semibold">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                        APROBADO
                       </span>
                     ) : (
                       <span
                         className={`inline-block px-2.5 py-1 rounded text-xs font-mono-data ${
                           isTargetDemo
                             ? 'bg-blue-950/60 text-blue-300 border border-blue-800/60 font-medium'
-                            : 'bg-slate-900 text-slate-400 border border-slate-800'
+                            : 'bg-slate-900 text-slate-300 border border-slate-800'
                         }`}
                       >
                         {app.status}
@@ -169,28 +174,27 @@ export const RequestInboxTable: React.FC<RequestInboxTableProps> = ({
                     )}
                   </td>
 
-                  {/* Action Button in clean corporate blue */}
+                  {/* Action Button for all applicants */}
                   <td className="py-4 px-6 text-right">
-                    {isTargetDemo ? (
-                      <button
-                        onClick={() => onSelectApplicant(app)}
-                        className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                          isAlarm
-                            ? 'bg-red-600 hover:bg-red-700 text-white shadow-sm'
-                            : 'bg-blue-600 hover:bg-blue-500 text-white shadow-sm hover:-translate-y-0.5'
-                        }`}
-                      >
-                        <span>{isAlarm ? 'Ver Bloqueo AML' : 'Auditar Perfil'}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </button>
-                    ) : (
-                      <button
-                        disabled
-                        className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-500 bg-slate-900 border border-slate-800 cursor-not-allowed opacity-60"
-                      >
-                        Historial Validado
-                      </button>
-                    )}
+                    <button
+                      onClick={() => onSelectApplicant(app)}
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                        app.status === 'Bloqueado'
+                          ? 'bg-red-600 hover:bg-red-700 text-white shadow-sm'
+                          : app.status === 'Aprobado'
+                          ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm'
+                          : 'bg-blue-600 hover:bg-blue-500 text-white shadow-sm hover:-translate-y-0.5'
+                      }`}
+                    >
+                      <span>
+                        {app.status === 'Bloqueado'
+                          ? 'Ver Bloqueo AML'
+                          : app.status === 'Aprobado'
+                          ? 'Ver Dictamen'
+                          : 'Auditar Perfil'}
+                      </span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
                   </td>
                 </tr>
               );

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
 import { LoginScreen } from './components/login/LoginScreen';
@@ -14,8 +14,19 @@ import {
   ActiveView, 
   DetectionState, 
   Applicant, 
-  AMLParameters as AMLParametersType 
+  AMLParameters as AMLParametersType,
+  CommitteeConsensus,
+  OpenFinanceMetrics,
+  NetworkNode,
+  NetworkEdge
 } from './types';
+
+import {
+  GigUnderwriterAgent,
+  NetworkSentinelAgent,
+  ZeroTrustEnclaveAgent,
+  RiskArbiterAgent
+} from './agents';
 
 export const App: React.FC = () => {
   // Session State
@@ -29,20 +40,37 @@ export const App: React.FC = () => {
   // Performance / Animation State
   const [animationsDisabled, setAnimationsDisabled] = useState(false);
 
+  // Autonomous Agents Instantiation
+  const underwriterAgent = useMemo(() => new GigUnderwriterAgent(), []);
+  const sentinelAgent = useMemo(() => new NetworkSentinelAgent(), []);
+  const zeroTrustAgent = useMemo(() => new ZeroTrustEnclaveAgent(), []);
+  const arbiterAgent = useMemo(() => new RiskArbiterAgent(), []);
+
   // Dual Engine State
   const [applicants, setApplicants] = useState<Applicant[]>(
-    syntheticData.applicants as Applicant[]
+    syntheticData.applicants as unknown as Applicant[]
   );
   const [selectedApplicant, setSelectedApplicant] = useState<Applicant>(
-    (syntheticData.applicants.find((a) => a.isDemo) || syntheticData.applicants[0]) as Applicant
+    (syntheticData.applicants.find((a) => a.isDemo) || syntheticData.applicants[0]) as unknown as Applicant
   );
   const [detectionState, setDetectionState] = useState<DetectionState>('IDLE');
   const [hasAuditedDemo, setHasAuditedDemo] = useState(false);
+  const [consensus, setConsensus] = useState<CommitteeConsensus | null>(null);
 
   // AML Parameters State
   const [parameters, setParameters] = useState<AMLParametersType>(
     syntheticData.defaultAMLParameters as AMLParametersType
   );
+
+  // Current Applicant Data Resolution
+  const currentMetrics: OpenFinanceMetrics =
+    selectedApplicant.metrics || syntheticData.demoUserOpenFinance;
+  const currentNodes: NetworkNode[] =
+    (selectedApplicant.network?.nodes as NetworkNode[]) ||
+    (syntheticData.demoUserNetwork.nodes as unknown as NetworkNode[]);
+  const currentEdges: NetworkEdge[] =
+    (selectedApplicant.network?.edges as NetworkEdge[]) ||
+    (syntheticData.demoUserNetwork.edges as unknown as NetworkEdge[]);
 
   // Handlers
   const handleLogin = (email: string) => {
@@ -55,10 +83,37 @@ export const App: React.FC = () => {
     setActiveView('dashboard');
     setDetectionState('IDLE');
     setHasAuditedDemo(false);
+    setConsensus(null);
   };
 
   const handleSelectApplicant = (applicant: Applicant) => {
     setSelectedApplicant(applicant);
+
+    const metrics = applicant.metrics || syntheticData.demoUserOpenFinance;
+    const nodes = (applicant.network?.nodes as NetworkNode[]) || (syntheticData.demoUserNetwork.nodes as unknown as NetworkNode[]);
+    const edges = (applicant.network?.edges as NetworkEdge[]) || (syntheticData.demoUserNetwork.edges as unknown as NetworkEdge[]);
+
+    if (applicant.status === 'Bloqueado') {
+      setDetectionState('SHORT_CIRCUIT');
+      const uVerdict = underwriterAgent.evaluate(applicant, metrics);
+      const sVerdict = sentinelAgent.evaluate(applicant, nodes, edges, parameters);
+      zeroTrustAgent.evaluate(applicant, nodes).then((zVerdict) => {
+        const arbResult = arbiterAgent.arbitrate(applicant, uVerdict, sVerdict, zVerdict);
+        setConsensus(arbResult);
+      });
+    } else if (applicant.status === 'Aprobado') {
+      setDetectionState('APPROVED');
+      const uVerdict = underwriterAgent.evaluate(applicant, metrics);
+      const sVerdict = sentinelAgent.evaluate(applicant, nodes, edges, parameters);
+      zeroTrustAgent.evaluate(applicant, nodes).then((zVerdict) => {
+        const arbResult = arbiterAgent.arbitrate(applicant, uVerdict, sVerdict, zVerdict);
+        setConsensus(arbResult);
+      });
+    } else {
+      setDetectionState('IDLE');
+      setConsensus(null);
+    }
+
     setActiveView('analysis');
   };
 
@@ -70,26 +125,110 @@ export const App: React.FC = () => {
     setDetectionState('SCANNING');
     setHasAuditedDemo(true);
 
-    // Simulate topological scanning latency (1.4 seconds, or 0.4s if animations disabled)
-    const scanLatency = animationsDisabled ? 400 : 1400;
-    setTimeout(() => {
-      // Short-Circuit Execution!
-      setDetectionState('SHORT_CIRCUIT');
-
-      // Update applicant list status in the inbox
-      setApplicants((prev) =>
-        prev.map((app) =>
-          app.isDemo
-            ? { ...app, status: 'Bloqueado', riskCategory: 'Crítico' }
-            : app
-        )
+    const scanLatency = animationsDisabled ? 350 : 1200;
+    setTimeout(async () => {
+      // Execute Multi-Agent Committee Evaluation
+      const uVerdict = underwriterAgent.evaluate(selectedApplicant, currentMetrics);
+      const sVerdict = sentinelAgent.evaluate(
+        selectedApplicant,
+        currentNodes,
+        currentEdges,
+        parameters
       );
+      const zVerdict = await zeroTrustAgent.evaluate(selectedApplicant, currentNodes);
+
+      // Chief Risk Arbiter Consensus
+      const committeeResult = arbiterAgent.arbitrate(
+        selectedApplicant,
+        uVerdict,
+        sVerdict,
+        zVerdict
+      );
+      setConsensus(committeeResult);
+
+      if (committeeResult.shortCircuitTriggered) {
+        // Cortocircuito AML
+        setDetectionState('SHORT_CIRCUIT');
+        setApplicants((prev) =>
+          prev.map((app) =>
+            app.id === selectedApplicant.id
+              ? { ...app, status: 'Bloqueado', riskCategory: 'Crítico' }
+              : app
+          )
+        );
+        setSelectedApplicant((prev) => ({
+          ...prev,
+          status: 'Bloqueado',
+          riskCategory: 'Crítico',
+        }));
+      } else if (committeeResult.overallVerdict === 'APPROVED') {
+        // Aprobación Inclusión
+        setDetectionState('APPROVED');
+        setApplicants((prev) =>
+          prev.map((app) =>
+            app.id === selectedApplicant.id
+              ? { ...app, status: 'Aprobado', riskCategory: 'Bajo' }
+              : app
+          )
+        );
+        setSelectedApplicant((prev) => ({
+          ...prev,
+          status: 'Aprobado',
+          riskCategory: 'Bajo',
+        }));
+      } else {
+        setDetectionState('IDLE');
+      }
     }, scanLatency);
   };
 
   const handleBlockCredit = () => {
     setDetectionState('BLOCKED');
     setActiveView('report');
+  };
+
+  const handleApproveCredit = () => {
+    setApplicants((prev) =>
+      prev.map((app) =>
+        app.id === selectedApplicant.id
+          ? { ...app, status: 'Aprobado', riskCategory: 'Bajo' }
+          : app
+      )
+    );
+    setSelectedApplicant((prev) => ({
+      ...prev,
+      status: 'Aprobado',
+      riskCategory: 'Bajo',
+    }));
+    setActiveView('dashboard');
+  };
+
+  const handleUpdateParameters = (newParams: AMLParametersType) => {
+    setParameters(newParams);
+    // Si ya hay un consenso activo en la vista actual, recalcular en vivo con los nuevos parámetros
+    if (activeView === 'analysis' && consensus) {
+      const uVerdict = underwriterAgent.evaluate(selectedApplicant, currentMetrics);
+      const sVerdict = sentinelAgent.evaluate(
+        selectedApplicant,
+        currentNodes,
+        currentEdges,
+        newParams
+      );
+      zeroTrustAgent.evaluate(selectedApplicant, currentNodes).then((zVerdict) => {
+        const committeeResult = arbiterAgent.arbitrate(
+          selectedApplicant,
+          uVerdict,
+          sVerdict,
+          zVerdict
+        );
+        setConsensus(committeeResult);
+        if (committeeResult.shortCircuitTriggered) {
+          setDetectionState('SHORT_CIRCUIT');
+        } else if (committeeResult.overallVerdict === 'APPROVED') {
+          setDetectionState('APPROVED');
+        }
+      });
+    }
   };
 
   if (!isLoggedIn) {
@@ -138,13 +277,15 @@ export const App: React.FC = () => {
             {activeView === 'analysis' && (
               <AnalysisSplitView
                 applicant={selectedApplicant}
-                metrics={syntheticData.demoUserOpenFinance}
-                nodes={syntheticData.demoUserNetwork.nodes as any}
-                edges={syntheticData.demoUserNetwork.edges as any}
+                metrics={currentMetrics}
+                nodes={currentNodes}
+                edges={currentEdges}
                 detectionState={detectionState}
+                consensus={consensus}
                 onBack={() => setActiveView('dashboard')}
                 onScanNetwork={handleScanNetwork}
                 onBlockCredit={handleBlockCredit}
+                onApproveCredit={handleApproveCredit}
                 animationsDisabled={animationsDisabled}
                 onToggleAnimations={handleToggleAnimations}
               />
@@ -153,13 +294,14 @@ export const App: React.FC = () => {
             {activeView === 'parameters' && (
               <AMLParameters
                 parameters={parameters}
-                onUpdateParameters={setParameters}
+                onUpdateParameters={handleUpdateParameters}
               />
             )}
 
             {activeView === 'report' && (
               <AMLIncidentReport
                 onBackToDashboard={() => setActiveView('dashboard')}
+                applicant={selectedApplicant}
               />
             )}
           </div>
