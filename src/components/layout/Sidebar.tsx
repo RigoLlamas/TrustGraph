@@ -7,7 +7,8 @@ import {
   FileWarning, 
   Terminal,
   ExternalLink,
-  ChevronRight
+  ChevronRight,
+  History
 } from 'lucide-react';
 import { ActiveView, DetectionState } from '../../types';
 
@@ -61,7 +62,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
           </button>
 
-          {/* 2. Análisis de Perfil */}
+          {/* 2. Historial de Evaluaciones */}
+          <button
+            onClick={() => setActiveView('history')}
+            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              activeView === 'history'
+                ? 'bg-violet-600/10 text-violet-300 border-l-4 border-violet-500 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <History className="w-4 h-4" />
+              <span>Historial Evaluaciones</span>
+            </div>
+            <ChevronRight className="w-3.5 h-3.5 opacity-40" />
+          </button>
+
+          {/* 3. Análisis de Perfil */}
           <button
             onClick={() => setActiveView('analysis')}
             className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
@@ -83,7 +100,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </button>
 
-          {/* 3. Parámetros AML */}
+          {/* 4. Parámetros AML */}
           <button
             onClick={() => setActiveView('parameters')}
             className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
@@ -99,7 +116,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <ChevronRight className="w-3.5 h-3.5 opacity-40" />
           </button>
 
-          {/* 4. Reporte Oficial (Si hubo cortocircuito o auditoría) */}
+          {/* 5. Reporte Oficial (Si hubo cortocircuito o auditoría) */}
           {(hasAuditedDemo || isDanger) && (
             <button
               onClick={() => setActiveView('report')}
@@ -119,7 +136,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           )}
 
-          {/* 5. Trust-Import Protocol Trigger */}
+          {/* 6. Trust-Import Protocol Trigger */}
           <div className="pt-4 border-t border-slate-800 mt-4">
             <div className="px-3 py-1 text-[11px] font-mono-data text-slate-500 uppercase tracking-wider">
               Seguridad Bancaria

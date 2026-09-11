@@ -1,6 +1,6 @@
 export type DetectionState = 'IDLE' | 'SCANNING' | 'SHORT_CIRCUIT' | 'APPROVED' | 'BLOCKED';
 
-export type ActiveView = 'dashboard' | 'analysis' | 'parameters' | 'report';
+export type ActiveView = 'dashboard' | 'history' | 'analysis' | 'parameters' | 'report';
 
 export interface Applicant {
   id: string;
@@ -128,4 +128,25 @@ export interface ScoreCalculationResult {
   payerDiversityScore: number;
   recommendedLimit: number;
   status: string;
+}
+
+export interface EvaluationCaseScenario {
+  id: string;
+  name: string;
+  description: string;
+  expectedVerdict: 'APPROVED' | 'DENIED' | 'UNDER_REVIEW' | 'SHORT_CIRCUIT_AML';
+}
+
+export interface CaseEvaluationEntry {
+  id: string;
+  applicantId: string;
+  applicantName: string;
+  scenario: string;
+  verdict: 'APPROVED' | 'DENIED' | 'UNDER_REVIEW' | 'SHORT_CIRCUIT_AML';
+  riskCategory: 'Bajo' | 'Medio' | 'Alto' | 'Crítico';
+  score: number;
+  pattern: string;
+  analyst: string;
+  timestamp: string;
+  summary: string;
 }
