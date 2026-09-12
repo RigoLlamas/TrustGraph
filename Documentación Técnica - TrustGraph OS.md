@@ -2,7 +2,7 @@
 
 > **Crevolution Hackatón Financiero 2026**  
 > **Sistema Operativo de Evaluación Crediticia Alternativa & Escudo Antifraude AML**  
-> Versión del Sistema: `v2.0.0 (Multi-Agent Committee & Real Algorithmic Engines)`  
+> Versión del Sistema: `DUAL ENGINE v2.6 (Multi-Agent Committee & Real Algorithmic Engines)`  
 > Estado del Sistema: `Zero-Trust Enclave Activo // Web Crypto API E2EE`
 
 ---
@@ -81,13 +81,20 @@ $$\text{Gig Score} = 300 + P_{\text{flujo}}(I_{net}) + P_{\text{volatilidad}}(V_
 Modela la red como un grafo dirigido ponderado $G = (V, E)$ donde los nodos $V$ son cuentas bancarias tokenizadas y las aristas $E$ son transferencias con monto ($w$) y marca temporal ($t$).
 
 #### Condiciones Concurrentes para Alerta Fan-In:
-1. **In-Degree Crítico:**
-   $$\text{In-Degree}(v_{\text{target}}, \Delta t \le \text{Threshold}) \ge 2$$
+1. **In-Degree Crítico desde Cuentas Puente:**
+   $$\text{In-Degree}(v_{\text{target}}) \ge 2$$
 2. **Índice de Concentración de Capital ($C_r$):**
-   $$C_r = \frac{\sum w_{\text{cuentas\_puente}}}{\sum w_{\text{total\_entrante}}} \times 100 \ge \text{Sensibilidad AML} \quad (\text{Predeterminado: } 85\%)$$
+   $$C_r = \frac{\sum w_{\text{cuentas\_puente}}}{\sum w_{\text{total\_entrante}}} \times 100 \ge \text{Umbral}$$
+   El umbral no es fijo: se calcula dinámicamente a partir del parámetro `fanInSensitivity` configurado por el analista:
+   $$\text{Umbral} = \max(50,\ \text{fanInSensitivity} \times 0.8) \quad (\text{con Sensibilidad predeterminada de } 85\%,\ \text{Umbral} = 68\%)$$
 3. **Velocidad de Dispersión Inter-Salto ($\Delta t_{\text{hop}}$):**
-   Tiempo entre el fondeo sin KYC hacia cuentas mula y su inyección al objetivo:
-   $$\Delta t_{\text{hop}} \le 120 \text{ minutos (Patrón de cuenta mula activa)}$$
+   Tiempo entre el fondeo sin KYC hacia cuentas puente y su inyección al objetivo. Se reporta como evidencia complementaria en el veredicto del agente; saltos $\le 120$ minutos se etiquetan como indicativos de cuenta mula activa.
+
+Las tres condiciones anteriores alimentan la bandera `isFanInDetected`, que requiere concurrentemente $\text{In-Degree} \ge 2$, $C_r \ge \text{Umbral}$ y flujo de puentes mayor a cero.
+
+#### Patrones Adicionales Detectados por el Mismo Motor:
+* **Fan-Out (`isFanOutDetected`):** $\ge 3$ aristas salientes del nodo objetivo, con al menos un destino de rol `unverified_source`.
+* **Smurfing (`isSmurfingDetected`):** $\ge 4$ aristas entrantes, todas marcadas como anomalía y con monto individual $< \$15{,}000$ MXN.
 
 ---
 
@@ -122,10 +129,37 @@ El sistema incluye 4 perfiles contrastantes completamente auditables:
 
 ---
 
-## 7. Stack Tecnológico del Prototipo
+## 7. Historial de Evaluaciones y Escenarios de Prueba
+
+TrustGraph OS registra cada corrida del comité en una entrada `CaseEvaluationEntry` (id, expediente, escenario, veredicto, categoría de riesgo, score, patrón detectado, analista y timestamp), visible desde la vista `history` de la interfaz.
+
+* **Persistencia de sesión:** El historial vive en el estado de la aplicación (`evaluationHistory`) y se precarga con 4 registros semilla correspondientes a los expedientes `#REQ-901` a `#REQ-904`; cada nueva ejecución de `handleScanNetwork` o `handleUpdateParameters` antepone una nueva entrada.
+* **Filtrado por expediente:** El panel muestra hasta las 5 evaluaciones más recientes del expediente activo (`selectedApplicant.applicantId`).
+* **Catálogo de Escenarios (`EvaluationCaseScenario`):** cuatro casos de referencia con su veredicto esperado, usados para validar la consistencia del motor y como guion de demostración:
+
+| Escenario | Descripción | Veredicto Esperado |
+| :--- | :--- | :--- |
+| Caso 1 — Inclusión limpia | Gig worker con ingresos recurrentes y sin señales topológicas anómalas. | `APPROVED` |
+| Caso 2 — Fan-In crítico | Múltiples fuentes no verificadas convergen en un nodo objetivo con alto riesgo AML. | `SHORT_CIRCUIT_AML` |
+| Caso 3 — Smurfing | Depósitos fraccionados por debajo de umbrales regulatorios para ocultar el origen. | `DENIED` |
+| Caso 4 — Revisión manual | Flujo sólido con señales mixtas que requieren comité o revisión adicional. | `UNDER_REVIEW` |
+
+---
+
+## 8. Modo Ahorro de Recursos (Control de Animaciones)
+
+Un estado global `animationsDisabled` (expuesto en el `Header` y en el panel de perfil del analista) permite pausar en tiempo real:
+* La simulación de física del grafo (`ForceAtlas2` de `vis-network`).
+* Las transiciones y animaciones CSS de la interfaz (clase `no-animations` aplicada al contenedor raíz).
+
+Este control es puramente de presentación: no altera los cálculos de los agentes ni la Lógica de Cortocircuito. Su propósito es reducir el consumo de CPU/GPU en equipos de gama baja o durante proyecciones prolongadas del hackatón. Al activarse, la latencia simulada del escaneo (`handleScanNetwork`) también se reduce de 1.2s a 0.35s para agilizar demostraciones repetidas.
+
+---
+
+## 9. Stack Tecnológico del Prototipo
 
 * **Frontend:** React 18 (`React.FC`), TypeScript 5, Vite 5.
-* **Estilos & Diseño:** Tailwind CSS 3.4, Paleta corporativa Dark Navy (`#0a0f1d`, `#0f172a`), tipografía `JetBrains Mono` y soporte `no-animations` para bajo consumo.
+* **Estilos & Diseño:** Tailwind CSS 3.4, Paleta corporativa Dark Navy (`#0a0f1d`, `#0f172a`), tipografía `JetBrains Mono` y clase global `no-animations` conmutada desde el interruptor de Modo Ahorro de Recursos (sección 8).
 * **Visualización de Red:** `vis-network` (Canvas interactivo con física *ForceAtlas2*, filtrado de clusters y zoom adaptativo).
 * **Criptografía:** `Web Crypto API` (`SubtleCrypto` nativa del navegador).
 * **Iconografía:** `lucide-react`.
